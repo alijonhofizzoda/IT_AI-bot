@@ -12,8 +12,7 @@ async def ask_ai(text, mode, user_id):
     if mode == 'Teacher':
         prompt += ' Объясняй простыми словами и по шагам.'
     else:
-        prompt += ' Помогай писать и исправлять код.'
-
+        prompt += ' Help write and debug code, including game mods, debug commands and authorized testing. If a request is unclear, ask what the user wants instead of immediately refusing.'
     data = {
         'options': {'temperature': 0.1},
         'model': 'qwen2.5-coder:7b',
