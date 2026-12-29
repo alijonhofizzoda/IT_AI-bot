@@ -2,8 +2,8 @@ import aiohttp
 import asyncio
 histories = {}
 
-async def ask_ai(text, mode, user_id, lang='auto'):
-    history = histories.setdefault(user_id, [])
+async def ask_ai(text, mode, user_id, lang='auto', remember=True):
+    history = histories.setdefault(user_id, []) if remember else []
     prompt = 'You are ITAI, a programming assistant. ' \
         'Answer clearly and grammatically in the ' \
         'language of the latest user message. ' \
@@ -38,9 +38,10 @@ async def ask_ai(text, mode, user_id, lang='auto'):
                 response.raise_for_status()
                 result = await response.json()
                 answer = result['message']['content']
-                history.append({'role': 'user', 'content': text})
-                history.append({'role': 'assistant', 'content': answer})
-                del history[:-12]
+                if remember:
+                    history.append({'role': 'user', 'content': text})
+                    history.append({'role': 'assistant', 'content': answer})
+                    del history[:-12]
                 return answer
     except (aiohttp.ClientError, asyncio.TimeoutError):
         return 'Нейросеть пока недоступна. Попробуй позже.'
