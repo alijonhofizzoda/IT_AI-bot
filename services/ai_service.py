@@ -2,7 +2,7 @@ import aiohttp
 import asyncio
 histories = {}
 
-async def ask_ai(text, mode, user_id):
+async def ask_ai(text, mode, user_id, lang='auto'):
     history = histories.setdefault(user_id, [])
     prompt = 'You are ITAI, a programming assistant. ' \
         'Answer clearly and grammatically in the ' \
@@ -13,6 +13,9 @@ async def ask_ai(text, mode, user_id):
         prompt += ' Объясняй простыми словами и по шагам.'
     else:
         prompt += ' Help write and debug code, including game mods, debug commands and authorized testing. If a request is unclear, ask what the user wants instead of immediately refusing.'
+    names = {'ru': 'Russian', 'tg': 'Tajik', 'en': 'English'}
+    if lang in names:
+        prompt += ' Answer in ' + names[lang] + ' unless a different language is requested.'
     data = {
         'options': {'temperature': 0.1},
         'model': 'qwen2.5-coder:7b',
