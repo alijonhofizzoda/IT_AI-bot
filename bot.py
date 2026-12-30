@@ -1,4 +1,5 @@
 import asyncio
+from handlers.large_files import router as large_router
 from aiogram import Bot, Dispatcher
 from config import BOT_TOKEN
 from handlers.start import router as start_router
@@ -10,6 +11,7 @@ async def main():
     bot = Bot(token=BOT_TOKEN)
     dp = Dispatcher()
     dp.include_router(start_router)
+    dp.include_router(large_router)
     dp.include_router(chat_router)
 
     while True:

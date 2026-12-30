@@ -3,7 +3,7 @@ languages = {}
 texts = {
     'ru': {
         'start': (
-            '🤖 Добро пожаловать в IT_AI 0.2!\n\n'
+            '🤖 Добро пожаловать в IT_AI 0.3!\n\n'
             '💻 /dev — помощь с кодом\n'
             '📚 /teacher — обучение\n'
             '📎 /files — анализ файлов\n'
@@ -18,10 +18,11 @@ texts = {
             '/language — выбор языка'
         ),
         'files': (
-            '📎 Анализ файла\n\n'
-            'Отправь файл как документ: .py, .js, .html, .css или .sql (до 8 КБ). '
-            'В подписи можно написать, что нужно проверить.\n\n'
-            'Для Python бот покажет синтаксическую ошибку, если она есть. '
+            '📎 Анализ файла\n'
+            '\n'
+            'Отправь .py, .js, .html, .css или .sql как документ до 20 МБ.\n'
+            'До 8 КБ анализируется весь файл. Для большого файла — только выбранная часть.\n'
+            'Для второй части напиши /part 2 в подписи.\n'
             'Не отправляй пароли, токены или .env.'
         ),
         'fix': (
@@ -37,7 +38,7 @@ texts = {
     },
     'tg': {
         'start': (
-            '🤖 Хуш омадед ба IT_AI 0.2!\n\n'
+            '🤖 Хуш омадед ба IT_AI 0.3!\n\n'
             '💻 /dev — кӯмак бо код\n'
             '📚 /teacher — омӯзиши барномасозӣ\n'
             '📎 /files — таҳлили файлҳо\n'
@@ -52,10 +53,11 @@ texts = {
             '/language — интихоби забон'
         ),
         'files': (
-            '📎 Таҳлили файл\n\n'
-            'Файлро ҳамчун ҳуҷҷат фиристед: .py, .js, .html, .css ё .sql (то 8 КБ). '
-            'Дар шарҳи файл нависед, ки чиро санҷидан лозим аст.\n\n'
-            'Бот хатои синтаксиси Python-ро нишон медиҳад. '
+            '📎 Таҳлили файл\n'
+            '\n'
+            'Файли .py, .js, .html, .css ё .sql то 20 МБ фиристед.\n'
+            'То 8 КБ тамоми файл, барои файли калон танҳо қисми интихобшуда таҳлил мешавад.\n'
+            'Барои қисми дуюм дар шарҳи файл /part 2 нависед.\n'
             'Парол, токен ё .env нафиристед.'
         ),
         'fix': (
@@ -71,7 +73,7 @@ texts = {
     },
     'en': {
         'start': (
-            '🤖 Welcome to IT_AI 0.2!\n\n'
+            '🤖 Welcome to IT_AI 0.3!\n\n'
             '💻 /dev — coding help\n'
             '📚 /teacher — learn programming\n'
             '📎 /files — analyze code files\n'
@@ -86,10 +88,11 @@ texts = {
             '/language — select a language'
         ),
         'files': (
-            '📎 Code analysis\n\n'
-            'Upload a document: .py, .js, .html, .css or .sql (up to 8 KB). '
-            'Use the caption to tell the bot what to review.\n\n'
-            'The bot shows Python syntax errors when found. '
+            '📎 Code analysis\n'
+            '\n'
+            'Upload .py, .js, .html, .css or .sql up to 20 MB.\n'
+            'Files up to 8 KB are analyzed fully. For larger files, only the selected part is analyzed.\n'
+            'Use /part 2 in the caption for the second part.\n'
             'Do not send passwords, tokens or .env files.'
         ),
         'fix': (
