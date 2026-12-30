@@ -2,7 +2,7 @@
   "name": "itai-local",
   "displayName": "IT_AI",
   "description": "Локальный помощник по программированию через Ollama",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "publisher": "itai-project",
   "engines": {
     "vscode": "^1.90.0"
@@ -13,7 +13,10 @@
   "main": "./extension.js",
   "activationEvents": [
     "onCommand:itai.explain",
-    "onCommand:itai.fix"
+    "onCommand:itai.fix",
+    "onStartupFinished",
+    "onCommand:itai.online",
+    "onCommand:itai.local"
   ],
   "contributes": {
     "commands": [
@@ -25,6 +28,16 @@
       {
         "command": "itai.fix",
         "title": "Исправить выделенный код",
+        "category": "IT_AI"
+      },
+      {
+        "command": "itai.online",
+        "title": "Настроить онлайн-режим",
+        "category": "IT_AI"
+      },
+      {
+        "command": "itai.local",
+        "title": "Локальный режим",
         "category": "IT_AI"
       }
     ],

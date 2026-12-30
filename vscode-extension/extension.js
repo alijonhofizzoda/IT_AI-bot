@@ -1,12 +1,37 @@
 const vscode = require('vscode');
 const path = require('path');
-const { explainCode, fixCode } = require('./ollama');
+const { explainCode, fixCode, selectionSize, cleanFixedCode } = require('./ollama');
+const { serverAddress, askOnline } = require('./online');
 
-function activate(context) {
+async function activate(context) {
     const output = vscode.window.createOutputChannel('IT_AI');
     const previews = new Map();
     let counter = 0;
     let busy = false;
+
+    // Размер выделения виден ещё до отправки запроса.
+    const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+    status.tooltip = 'IT_AI: лимит 8000 байт (8 КБ) на одно выделение. Число строк зависит от длины текста.';
+    function updateSize() {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor || !['file', 'untitled'].includes(editor.document.uri.scheme)) {
+            status.hide();
+            return;
+        }
+        const code = editor.selection.isEmpty ? '' : editor.document.getText(editor.selection);
+        const size = selectionSize(code);
+        status.text = 'IT_AI [' + (context.globalState.get('itai.mode', 'local') === 'online' ? 'online' : 'local') + ']: ' + size.bytes + ' / 8000 Б · ' + size.lines + ' стр.';
+        status.backgroundColor = size.bytes > 8000
+            ? new vscode.ThemeColor('statusBarItem.errorBackground') : undefined;
+        status.show();
+    }
+    context.subscriptions.push(
+        status,
+        vscode.window.onDidChangeTextEditorSelection(updateSize),
+        vscode.window.onDidChangeActiveTextEditor(updateSize),
+        vscode.workspace.onDidChangeTextDocument(updateSize)
+    );
+    updateSize();
 
     // Виртуальные документы для предпросмотра. На диск ничего не записывается.
     const provider = vscode.workspace.registerTextDocumentContentProvider('itai-preview', {
@@ -14,6 +39,64 @@ function activate(context) {
             return previews.get(uri.toString()) || '';
         }
     });
+
+    // Настройки сервера хранятся у пользователя, не в коде проекта.
+    async function configureOnline() {
+        const address = await vscode.window.showInputBox({
+            prompt: 'Адрес сервера IT_AI',
+            value: context.globalState.get('itai.server', 'http://127.0.0.1:8765')
+        });
+        if (address === undefined) return;
+        try {
+            const server = serverAddress(address);
+            const key = await vscode.window.showInputBox({
+                prompt: 'Введи ключ сервера IT_AI (не токен Telegram)',
+                password: true,
+                ignoreFocusOut: true
+            });
+            if (key === undefined) return;
+            if (key.length < 32) throw new Error('Ключ сервера слишком короткий.');
+            const choice = await vscode.window.showWarningMessage(
+                'Выделенный код будет отправляться на ' + server + '. Подключить сервер?',
+                { modal: true }, 'Подключить');
+            if (choice !== 'Подключить') return;
+            await context.secrets.store('itai.apiKey', key);
+            await context.globalState.update('itai.server', server);
+            await context.globalState.update('itai.mode', 'online');
+            updateSize();
+            vscode.window.showInformationMessage('IT_AI: включён серверный режим.');
+        } catch (error) {
+            vscode.window.showErrorMessage('IT_AI: ' + error.message);
+        }
+    }
+
+    async function useLocal() {
+        await context.globalState.update('itai.mode', 'local');
+        updateSize();
+        vscode.window.showInformationMessage('IT_AI: включён локальный режим.');
+    }
+
+    // Одноразовая настройка тестового сервера владельцем этого компьютера.
+    async function pairLocalServer() {
+        if (!process.env.LOCALAPPDATA || !context.secrets) return;
+        const fs = require('fs').promises;
+        const file = path.join(process.env.LOCALAPPDATA, 'IT_AI', 'pair.env');
+        try {
+            const text = await fs.readFile(file, 'utf8');
+            const match = text.trim().match(/^ITAI_API_KEY=([A-Za-z0-9_-]{32,})$/);
+            if (!match) throw new Error('Некорректный файл настройки IT_AI.');
+            await context.secrets.store('itai.apiKey', match[1]);
+            await context.globalState.update('itai.server', 'http://127.0.0.1:8765');
+            await context.globalState.update('itai.mode', 'online');
+            await fs.unlink(file);
+            updateSize();
+            vscode.window.showInformationMessage('IT_AI: локальный тестовый сервер подключён.');
+        } catch (error) {
+            if (error.code !== 'ENOENT') {
+                vscode.window.showErrorMessage('IT_AI: не удалось закончить локальную настройку.');
+            }
+        }
+    }
 
     function getSelection() {
         const editor = vscode.window.activeTextEditor;
@@ -96,13 +179,23 @@ function activate(context) {
                 if (question === undefined) return;
             }
 
+            const online = context.globalState.get('itai.mode', 'local') === 'online';
+            const address = context.globalState.get('itai.server');
+            const key = online ? await context.secrets.get('itai.apiKey') : undefined;
             const answer = await vscode.window.withProgress({
                 location: vscode.ProgressLocation.Notification,
-                title: fixing ? 'IT_AI предлагает исправление…' : 'IT_AI объясняет выделенный код…',
+                title: online ? 'IT_AI: сервер готовит ответ…'
+                    : fixing ? 'IT_AI предлагает исправление…' : 'IT_AI объясняет выделенный код…',
                 cancellable: false
-            }, () => fixing
-                ? fixCode(code, document.languageId, question)
-                : explainCode(code, document.languageId));
+            }, async () => {
+                if (online) {
+                    const result = await askOnline(address, key, fixing ? 'fix' : 'explain',
+                        code, document.languageId, question || '');
+                    return fixing ? cleanFixedCode(result, code) : result.trim();
+                }
+                return fixing ? fixCode(code, document.languageId, question)
+                    : explainCode(code, document.languageId);
+            });
 
             if (fixing) {
                 await previewAndApply(selection, answer);
@@ -122,8 +215,11 @@ function activate(context) {
     context.subscriptions.push(
         output, provider,
         vscode.commands.registerCommand('itai.explain', () => run(false)),
-        vscode.commands.registerCommand('itai.fix', () => run(true))
+        vscode.commands.registerCommand('itai.fix', () => run(true)),
+        vscode.commands.registerCommand('itai.online', configureOnline),
+        vscode.commands.registerCommand('itai.local', useLocal)
     );
+    await pairLocalServer();
 }
 
 module.exports = { activate };

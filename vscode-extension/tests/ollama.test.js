@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { explainCode, fixCode } = require('../ollama');
+const { explainCode, fixCode, selectionSize } = require('../ollama');
 
 test('только выделенный текст отправляется на локальный адрес', async () => {
     let calls = 0;
@@ -42,4 +42,10 @@ test('исправление возвращает только предложе�
         return { ok: true, json: async () => ({ message: { content: '```python\n    return a + b\n```' } }) };
     });
     assert.equal(fixed, '    return a + b\n');
+});
+
+test('счётчик считает байты UTF-8 и строки', () => {
+    assert.deepEqual(selectionSize('a\nб\n'), { bytes: 5, lines: 2 });
+    assert.deepEqual(selectionSize(''), { bytes: 0, lines: 0 });
+    assert.equal(selectionSize('ы'.repeat(4001)).bytes, 8002);
 });

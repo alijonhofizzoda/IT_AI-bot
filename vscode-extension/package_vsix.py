@@ -36,7 +36,7 @@ types = '''<?xml version="1.0" encoding="utf-8"?>
 with ZipFile(target, 'w', ZIP_DEFLATED) as archive:
     archive.writestr('extension.vsixmanifest', manifest)
     archive.writestr('[Content_Types].xml', types)
-    for name in ('package.json', 'extension.js', 'ollama.js', 'README.md'):
+    for name in ('package.json', 'extension.js', 'ollama.js', 'online.js', 'README.md'):
         archive.write(root / name, 'extension/' + name)
 
 with ZipFile(target) as archive:

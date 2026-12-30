@@ -15,6 +15,8 @@ async function scenario(choice, changeDuringPreview = false) {
     };
     const vscode = {
         Range: class {},
+        StatusBarAlignment: { Right: 1 },
+        ThemeColor: class {},
         Uri: { from: value => ({ ...value, toString: () => value.path + '?' + value.query }) },
         WorkspaceEdit: class { replace(uri, range, fixed) { edits.push(fixed); } },
         ProgressLocation: { Notification: 1 },
@@ -29,10 +31,14 @@ async function scenario(choice, changeDuringPreview = false) {
             }
         },
         workspace: {
+            onDidChangeTextDocument: () => ({}),
             registerTextDocumentContentProvider(scheme, p) { provider = p; return {}; },
             async applyEdit() { return true; }
         },
         window: {
+            createStatusBarItem: () => ({ show() {}, hide() {} }),
+            onDidChangeTextEditorSelection: () => ({}),
+            onDidChangeActiveTextEditor: () => ({}),
             activeTextEditor: { document, selection: { isEmpty: false } },
             createOutputChannel: () => ({}),
             showInputBox: async () => 'Исправь сложение',
@@ -60,7 +66,7 @@ async function scenario(choice, changeDuringPreview = false) {
         const { activate } = require('../extension');
         Module._load = load;
         global.fetch = async () => ({ ok: true, json: async () => ({ message: { content: 'return a + b' } }) });
-        activate({ subscriptions: [] });
+        await activate({ subscriptions: [], globalState: { get: (key, fallback) => fallback } });
         await commands['itai.fix']();
         assert.equal(previewShown, true);
         return edits;
