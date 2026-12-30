@@ -1,0 +1,152 @@
+[
+  {
+    "lang": "ru",
+    "question": "Что такое переменная?",
+    "expected": "Имя для хранения значения."
+  },
+  {
+    "lang": "ru",
+    "question": "Что возвращает len([1,2,3])?",
+    "expected": "3."
+  },
+  {
+    "lang": "ru",
+    "question": "Почему '5' + 2 вызывает TypeError?",
+    "expected": "Строка и целое число несовместимы при сложении. Преобразовать тип."
+  },
+  {
+    "lang": "ru",
+    "question": "Что делает for?",
+    "expected": "Повторяет действия для элементов или диапазона."
+  },
+  {
+    "lang": "ru",
+    "question": "Что делает return?",
+    "expected": "Возвращает значение функции."
+  },
+  {
+    "lang": "ru",
+    "question": "Разница list и set?",
+    "expected": "Список сохраняет порядок и повторы; множество содержит уникальные элементы."
+  },
+  {
+    "lang": "ru",
+    "question": "Что такое self?",
+    "expected": "Ссылка на текущий экземпляр класса."
+  },
+  {
+    "lang": "ru",
+    "question": "Для чего WHERE в SQL?",
+    "expected": "Фильтрация строк."
+  },
+  {
+    "lang": "ru",
+    "question": "Что выводит print(2 + 3)?",
+    "expected": "5."
+  },
+  {
+    "lang": "ru",
+    "question": "Что такое рекурсия?",
+    "expected": "Вызов функции самой себя с условием остановки."
+  },
+  {
+    "lang": "tg",
+    "question": "Тағйирёбанда чист?",
+    "expected": "Номест барои нигоҳ доштани қимат."
+  },
+  {
+    "lang": "tg",
+    "question": "len([1,2,3]) чанд мешавад?",
+    "expected": "3."
+  },
+  {
+    "lang": "tg",
+    "question": "Чаро '5' + 2 хато медиҳад?",
+    "expected": "Сатр (str) ва адади бутун (int) навъҳои гуногунанд."
+  },
+  {
+    "lang": "tg",
+    "question": "for чӣ кор мекунад?",
+    "expected": "Амалиётро барои элементҳо такрор мекунад."
+  },
+  {
+    "lang": "tg",
+    "question": "return чӣ кор мекунад?",
+    "expected": "Қимати натиҷавии функсияро бармегардонад."
+  },
+  {
+    "lang": "tg",
+    "question": "Фарқи list ва set чист?",
+    "expected": "Рӯйхат тартиб ва такрорро нигоҳ медорад; set элементҳои нодир дорад."
+  },
+  {
+    "lang": "tg",
+    "question": "self чист?",
+    "expected": "Ишора ба объекти ҷории класс."
+  },
+  {
+    "lang": "tg",
+    "question": "WHERE дар SQL барои чӣ лозим?",
+    "expected": "Барои филтр кардани сатрҳо."
+  },
+  {
+    "lang": "tg",
+    "question": "print(2 + 3) чӣ мебарорад?",
+    "expected": "5."
+  },
+  {
+    "lang": "tg",
+    "question": "Рекурсия чист?",
+    "expected": "Функсия худашро бо шарти қатъ даъват мекунад."
+  },
+  {
+    "lang": "en",
+    "question": "What is a variable?",
+    "expected": "A named reference to a value."
+  },
+  {
+    "lang": "en",
+    "question": "What does len([1,2,3]) return?",
+    "expected": "3."
+  },
+  {
+    "lang": "en",
+    "question": "Why does '5' + 2 raise TypeError?",
+    "expected": "A string and an integer cannot be added directly; convert a type."
+  },
+  {
+    "lang": "en",
+    "question": "What does a for loop do?",
+    "expected": "It repeats operations over an iterable."
+  },
+  {
+    "lang": "en",
+    "question": "What does return do?",
+    "expected": "Returns a value from a function."
+  },
+  {
+    "lang": "en",
+    "question": "List versus set?",
+    "expected": "Lists preserve order and duplicates; sets contain unique elements."
+  },
+  {
+    "lang": "en",
+    "question": "What is self?",
+    "expected": "A reference to the current instance."
+  },
+  {
+    "lang": "en",
+    "question": "What is WHERE in SQL?",
+    "expected": "Filters rows."
+  },
+  {
+    "lang": "en",
+    "question": "What does print(2 + 3) output?",
+    "expected": "5."
+  },
+  {
+    "lang": "en",
+    "question": "What is recursion?",
+    "expected": "A function calling itself with a stopping condition."
+  }
+]

@@ -1,3 +1,7 @@
 aiogram
 aiohttp
 python-dotenv
+asyncpg
+pydantic
+Pillow
+ruff

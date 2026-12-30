@@ -11,7 +11,7 @@ import aiohttp
 from aiohttp import web
 
 MAX_BYTES = 8000
-MODEL = 'qwen2.5-coder:7b'
+MODEL = os.getenv('OLLAMA_MODEL') or dotenv_values(Path(__file__).with_name('.env')).get('OLLAMA_MODEL') or 'qwen2.5-coder:7b'
 
 
 async def ask_model(action, code, language, question):

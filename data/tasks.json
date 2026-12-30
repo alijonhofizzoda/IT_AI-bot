@@ -1,0 +1,245 @@
+{
+  "topics": {
+    "python": "Python",
+    "oop": "ООП",
+    "sql": "SQL"
+  },
+  "tasks": [
+    {
+      "id": "py-1",
+      "topic": "python",
+      "level": "beginner",
+      "question": "Какое число выведет print(sum([2, 3, 4]))?",
+      "answer": "9"
+    },
+    {
+      "id": "py-2",
+      "topic": "python",
+      "level": "intermediate",
+      "question": "Какое число выведет print(len(set([1, 1, 2, 3])))?",
+      "answer": "3"
+    },
+    {
+      "id": "py-3",
+      "topic": "python",
+      "level": "advanced",
+      "question": "Какое число выведет print(sum(n*n for n in range(1, 4)))?",
+      "answer": "14"
+    },
+    {
+      "id": "oop-1",
+      "topic": "oop",
+      "level": "beginner",
+      "question": "Как называется функция внутри класса: объект, метод или модуль?",
+      "answer": "метод"
+    },
+    {
+      "id": "oop-2",
+      "topic": "oop",
+      "level": "intermediate",
+      "question": "Как называется специальный метод-конструктор Python? Напиши его имя.",
+      "answer": "__init__"
+    },
+    {
+      "id": "oop-3",
+      "topic": "oop",
+      "level": "advanced",
+      "question": "Какое число выведет код?\nclass A:\n    count = 2\nclass B(A):\n    count = 4\nprint(B.count)",
+      "answer": "4"
+    },
+    {
+      "id": "sql-1",
+      "topic": "sql",
+      "level": "beginner",
+      "question": "Какое ключевое слово выбирает данные из таблицы?",
+      "answer": "select"
+    },
+    {
+      "id": "sql-2",
+      "topic": "sql",
+      "level": "intermediate",
+      "question": "Какая функция SQL подсчитывает количество строк? Напиши имя без скобок.",
+      "answer": "count"
+    },
+    {
+      "id": "sql-3",
+      "topic": "sql",
+      "level": "advanced",
+      "question": "В таблице цены 10, 20, NULL. Что вернёт SELECT COUNT(price) FROM products?",
+      "answer": "2"
+    }
+  ],
+  "quiz": {
+    "python": [
+      {
+        "q": "Как вывести текст на экран?",
+        "options": [
+          "print()",
+          "input()",
+          "len()",
+          "type()"
+        ],
+        "correct": 0,
+        "explain": "print выводит значение на экран."
+      },
+      {
+        "q": "Что возвращает len([1, 2, 3])?",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "correct": 2,
+        "explain": "len возвращает число элементов списка."
+      },
+      {
+        "q": "Какой тип у '123'?",
+        "options": [
+          "int",
+          "str",
+          "list",
+          "bool"
+        ],
+        "correct": 1,
+        "explain": "Кавычки создают строку."
+      },
+      {
+        "q": "Что делает range(3)?",
+        "options": [
+          "1, 2, 3",
+          "0, 1, 2",
+          "0, 1, 2, 3",
+          "Только 3"
+        ],
+        "correct": 1,
+        "explain": "range(3) начинается с 0 и не включает 3."
+      },
+      {
+        "q": "Как добавить элемент в конец списка?",
+        "options": [
+          "index",
+          "count",
+          "append",
+          "remove"
+        ],
+        "correct": 2,
+        "explain": "append добавляет элемент в конец."
+      }
+    ],
+    "oop": [
+      {
+        "q": "Что такое класс?",
+        "options": [
+          "Шаблон объекта",
+          "Число",
+          "Цикл",
+          "Файл"
+        ],
+        "correct": 0,
+        "explain": "Класс описывает данные и поведение объектов."
+      },
+      {
+        "q": "Что такое self?",
+        "options": [
+          "Модуль",
+          "Текущий экземпляр",
+          "Класс-родитель",
+          "Список"
+        ],
+        "correct": 1,
+        "explain": "self ссылается на текущий экземпляр."
+      },
+      {
+        "q": "Какой метод вызывается при создании экземпляра для инициализации?",
+        "options": [
+          "__str__",
+          "__len__",
+          "__init__",
+          "__eq__"
+        ],
+        "correct": 2,
+        "explain": "__init__ инициализирует экземпляр."
+      },
+      {
+        "q": "Что используется для обращения к методам родителя?",
+        "options": [
+          "input()",
+          "super()",
+          "len()",
+          "type()"
+        ],
+        "correct": 1,
+        "explain": "super позволяет обращаться к методам по цепочке наследования."
+      },
+      {
+        "q": "Какой метод определяет строковое представление объекта?",
+        "options": [
+          "__str__",
+          "__del__",
+          "__add__",
+          "__init__"
+        ],
+        "correct": 0,
+        "explain": "__str__ задаёт удобное текстовое представление."
+      }
+    ],
+    "sql": [
+      {
+        "q": "Как получить строки из таблицы?",
+        "options": [
+          "DROP",
+          "UPDATE",
+          "SELECT",
+          "DELETE"
+        ],
+        "correct": 2,
+        "explain": "SELECT читает данные."
+      },
+      {
+        "q": "Что фильтрует отдельные строки?",
+        "options": [
+          "WHERE",
+          "ORDER BY",
+          "GROUP BY",
+          "LIMIT"
+        ],
+        "correct": 0,
+        "explain": "WHERE оставляет строки, которые удовлетворяют условию."
+      },
+      {
+        "q": "Как отсортировать результаты?",
+        "options": [
+          "HAVING",
+          "ORDER BY",
+          "FROM",
+          "INSERT"
+        ],
+        "correct": 1,
+        "explain": "ORDER BY сортирует результат."
+      },
+      {
+        "q": "Какая функция вычисляет среднее?",
+        "options": [
+          "SUM",
+          "MIN",
+          "COUNT",
+          "AVG"
+        ],
+        "correct": 3,
+        "explain": "AVG возвращает среднее ненулевых значений."
+      },
+      {
+        "q": "Как сгруппировать строки?",
+        "options": [
+          "GROUP BY",
+          "WHERE",
+          "LIMIT",
+          "DISTINCT"
+        ],
+        "correct": 0,
+        "explain": "GROUP BY объединяет строки по значению выбранного поля."
+      }
+    ]
+  }
+}

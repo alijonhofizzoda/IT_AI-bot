@@ -9,7 +9,8 @@ from aiogram.utils.chat_action import ChatActionMiddleware
 from languages import languages
 from services.ai_service import ask_ai
 from services.large_files import MAX_TELEGRAM_BYTES, select_part, part_request
-from handlers.chat import modes
+from services.user_state import modes
+from services.formatting import send_answer
 
 router = Router()
 router.message.filter(F.chat.type == 'private')
@@ -66,4 +67,4 @@ async def review_large_file(message: Message, bot: Bot):
                    'Фрагмент может начинаться или заканчиваться внутри строки.\n\n' + part)
         answer = await ask_ai(request, mode, user_id, lang, remember=False)
         if answer.strip():
-            await message.answer(answer[:4096])
+            await send_answer(message, answer)

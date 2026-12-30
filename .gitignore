@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 *.itai-*.bak
 vscode-extension/dist/
+data/quality_results.json
