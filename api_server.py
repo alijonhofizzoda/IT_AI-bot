@@ -1,9 +1,10 @@
-"""IT_AI 0.5 — API для локальной модели. Публичный доступ пока выключен."""
+"""IT_AI 0.7 — API для локальной модели. Публичный доступ пока выключен."""
 import asyncio
 import hmac
 import json
 import os
-import secrets
+import sqlite3
+from services.api_keys import ClientRegistry, key_hash
 from pathlib import Path
 from dotenv import dotenv_values
 
@@ -43,9 +44,10 @@ async def ask_model(action, code, language, question):
     return answer
 
 
-def create_app(api_key, model_call=ask_model):
-    if not isinstance(api_key, str) or len(api_key) < 32:
+def create_app(api_key=None, model_call=ask_model, registry=None):
+    if api_key is not None and (not isinstance(api_key, str) or len(api_key) < 32):
         raise ValueError('Ключ должен содержать не меньше 32 символов.')
+    registry = registry if registry is not None else ClientRegistry()
     lock = asyncio.Lock()
     app = web.Application(client_max_size=20000)
 
@@ -54,7 +56,15 @@ def create_app(api_key, model_call=ask_model):
 
     async def chat(request):
         supplied = request.headers.get('Authorization', '')
-        if not hmac.compare_digest(supplied.encode(), ('Bearer ' + api_key).encode()):
+        if not supplied.startswith('Bearer ') or len(supplied) > 256:
+            return web.json_response({'error': 'Unauthorized'}, status=401)
+        key = supplied[7:]
+        owner = api_key is not None and hmac.compare_digest(key.encode(), api_key.encode())
+        try:
+            digest = key_hash(key) if owner else registry.authenticate(key)
+        except sqlite3.Error:
+            return web.json_response({'error': 'Access database unavailable'}, status=503)
+        if digest is None:
             return web.json_response({'error': 'Unauthorized'}, status=401)
         try:
             data = await request.json()
@@ -81,6 +91,15 @@ def create_app(api_key, model_call=ask_model):
 
         async with lock:
             try:
+                allowed, retry = registry.reserve(digest, owner)
+            except sqlite3.Error:
+                return web.json_response({'error': 'Access database unavailable'}, status=503)
+            if allowed is None:
+                return web.json_response({'error': 'Unauthorized'}, status=401)
+            if not allowed:
+                return web.json_response({'error': 'Rate limit exceeded'}, status=429,
+                                         headers={'Retry-After': str(retry)})
+            try:
                 answer = await model_call(action, code, language, question)
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError):
                 return web.json_response({'error': 'Model unavailable'}, status=503)
@@ -94,7 +113,6 @@ def create_app(api_key, model_call=ask_model):
 if __name__ == '__main__':
     key = os.environ.get('ITAI_API_KEY') or dotenv_values(Path(__file__).with_name('.env')).get('ITAI_API_KEY')
     if not key:
-        key = secrets.token_urlsafe(32)
-        print('Временный ключ для своего VS Code (не делись им):', key)
+        print('Create access keys: python manage_api_keys.py create student')
     print('Тестовый сервер IT_AI: http://127.0.0.1:8765')
-    web.run_app(create_app(key), host='127.0.0.1', port=8765, access_log=None)
+    web.run_app(create_app(key or None), host='127.0.0.1', port=8765, access_log=None)

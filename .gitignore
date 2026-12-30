@@ -5,3 +5,4 @@ __pycache__/
 *.itai-*.bak
 vscode-extension/dist/
 data/quality_results.json
+data/api_clients.sqlite3*
