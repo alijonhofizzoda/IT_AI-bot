@@ -1,4 +1,8 @@
-# IT_AI v0.6
+<p align="center">
+  <img src="assets/IT_AI_logo.jpg" alt="IT_AI: Information Technology &amp; Artificial Intelligence" width="280">
+</p>
+
+# IT_AI
 
 **IT_AI** — учебный ИИ-помощник для программирования. Он помогает писать и исправлять код, изучать программирование и анализировать файлы проекта.
 
