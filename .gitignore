@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 *.pyc
 *.itai-*.bak
+vscode-extension/dist/

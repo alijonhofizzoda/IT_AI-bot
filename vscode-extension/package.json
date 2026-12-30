@@ -1,0 +1,49 @@
+{
+  "name": "itai-local",
+  "displayName": "IT_AI",
+  "description": "Локальный помощник по программированию через Ollama",
+  "version": "0.4.0",
+  "publisher": "itai-project",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:itai.explain",
+    "onCommand:itai.fix"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "itai.explain",
+        "title": "Объяснить выделенный код",
+        "category": "IT_AI"
+      },
+      {
+        "command": "itai.fix",
+        "title": "Исправить выделенный код",
+        "category": "IT_AI"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "itai.explain",
+          "when": "editorHasSelection",
+          "group": "navigation@99"
+        },
+        {
+          "command": "itai.fix",
+          "when": "editorHasSelection",
+          "group": "navigation@100"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
