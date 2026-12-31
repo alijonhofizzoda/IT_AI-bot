@@ -2,7 +2,7 @@
   "name": "itai-local",
   "displayName": "IT_AI",
   "description": "Локальный помощник по программированию через Ollama",
-  "version": "0.5.1",
+  "version": "0.8.0",
   "publisher": "itai-project",
   "engines": {
     "vscode": "^1.90.0"
@@ -16,7 +16,8 @@
     "onCommand:itai.fix",
     "onStartupFinished",
     "onCommand:itai.online",
-    "onCommand:itai.local"
+    "onCommand:itai.local",
+    "onCommand:itai.chat"
   ],
   "contributes": {
     "commands": [
@@ -38,6 +39,11 @@
       {
         "command": "itai.local",
         "title": "Локальный режим",
+        "category": "IT_AI"
+      },
+      {
+        "command": "itai.chat",
+        "title": "Открыть чат",
         "category": "IT_AI"
       }
     ],

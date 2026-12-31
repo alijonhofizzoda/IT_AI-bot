@@ -148,5 +148,41 @@
     "lang": "en",
     "question": "What is recursion?",
     "expected": "A function calling itself with a stopping condition."
+  },
+  {
+    "lang": "auto",
+    "question": "Фаҳмондан бо забони русӣ чи мешавад?",
+    "expected": "объяснять (объяснить).",
+    "expected_lang": "ru"
+  },
+  {
+    "lang": "auto",
+    "question": "Тағйирёбанда чист?",
+    "expected": "Номест барои нигоҳ доштани қимат.",
+    "expected_lang": "tg"
+  },
+  {
+    "lang": "auto",
+    "question": "Fahmondan bo zaboni rusi chi meshavad?",
+    "expected": "объяснять (объяснить).",
+    "expected_lang": "ru"
+  },
+  {
+    "lang": "auto",
+    "question": "Функсия чист?",
+    "expected": "Маҷмӯи фармонҳоест, ки онро чанд маротиба даъват кардан мумкин аст.",
+    "expected_lang": "tg"
+  },
+  {
+    "lang": "auto",
+    "question": "What is a variable?",
+    "expected": "A named reference to a value.",
+    "expected_lang": "en"
+  },
+  {
+    "lang": "auto",
+    "question": "Что такое переменная?",
+    "expected": "Имя для хранения значения.",
+    "expected_lang": "ru"
   }
 ]

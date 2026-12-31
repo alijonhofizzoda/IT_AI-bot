@@ -1,3 +1,4 @@
+const { validateQuestion, boundedHistory } = require('./chat_history');
 // Серверный режим. Код не отправляется, пока пользователь не выберет его.
 function serverAddress(value) {
     let url;
@@ -15,11 +16,21 @@ function serverAddress(value) {
 }
 
 async function askOnline(address, key, action, code, language, question = '', request = fetch) {
-    const base = serverAddress(address);
-    if (typeof key !== 'string' || key.length < 32) throw new Error('Настрой ключ сервера.');
     if (!code.trim() || Buffer.byteLength(code, 'utf8') > 8000) {
         throw new Error('Выдели непустой код до 8 КБ.');
     }
+
+    return askServer(address, key, { action, code, language, question }, request);
+}
+
+async function askOnlineChat(address, key, question, history = [], request = fetch) {
+    return askServer(address, key, { action: 'chat', code: '', language: '',
+        question: validateQuestion(question), history: boundedHistory(history) }, request);
+}
+
+async function askServer(address, key, payload, request) {
+    const base = serverAddress(address);
+    if (typeof key !== 'string' || key.length < 32) throw new Error('Настрой ключ сервера.');
 
     try {
         const response = await request(base + '/api/chat', {
@@ -27,7 +38,7 @@ async function askOnline(address, key, action, code, language, question = '', re
             redirect: 'error',
             signal: AbortSignal.timeout(125000),
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-            body: JSON.stringify({ action, code, language, question })
+            body: JSON.stringify(payload)
         });
         if (response.status === 401) throw new Error('Неверный ключ сервера IT_AI.');
         if (response.status === 429) throw new Error('Сервер занят. Попробуй позже.');
@@ -47,4 +58,4 @@ async function askOnline(address, key, action, code, language, question = '', re
     }
 }
 
-module.exports = { serverAddress, askOnline };
+module.exports = { serverAddress, askOnline, askOnlineChat };

@@ -2,6 +2,7 @@ const vscode = require('vscode');
 const path = require('path');
 const { explainCode, fixCode, selectionSize, cleanFixedCode } = require('./ollama');
 const { serverAddress, askOnline } = require('./online');
+const { createChatCommand } = require('./chat');
 
 async function activate(context) {
     const output = vscode.window.createOutputChannel('IT_AI');
@@ -57,7 +58,7 @@ async function activate(context) {
             if (key === undefined) return;
             if (key.length < 32) throw new Error('Ключ сервера слишком короткий.');
             const choice = await vscode.window.showWarningMessage(
-                'Выделенный код будет отправляться на ' + server + '. Подключить сервер?',
+                'В онлайн-режиме данные будут отправляться на ' + server + '. Подключить сервер?',
                 { modal: true }, 'Подключить');
             if (choice !== 'Подключить') return;
             await context.secrets.store('itai.apiKey', key);
@@ -217,7 +218,8 @@ async function activate(context) {
         vscode.commands.registerCommand('itai.explain', () => run(false)),
         vscode.commands.registerCommand('itai.fix', () => run(true)),
         vscode.commands.registerCommand('itai.online', configureOnline),
-        vscode.commands.registerCommand('itai.local', useLocal)
+        vscode.commands.registerCommand('itai.local', useLocal),
+        vscode.commands.registerCommand('itai.chat', createChatCommand(vscode, context, () => busy, value => { busy = value; }))
     );
     await pairLocalServer();
 }
