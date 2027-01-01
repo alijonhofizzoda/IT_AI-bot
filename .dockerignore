@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.venv
+venv
+**/__pycache__
+**/*.pyc
+**/*.sqlite3*
+**/*.bak
+cloudflare-worker
+vscode-extension
+sandbox
+tests
+data/quality_results.json

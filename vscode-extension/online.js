@@ -1,4 +1,5 @@
 const { validateQuestion, boundedHistory } = require('./chat_history');
+const CLOUD_SERVER = 'https://itai-cloud.itai-code-assistant.workers.dev';
 // Серверный режим. Код не отправляется, пока пользователь не выберет его.
 function serverAddress(value) {
     let url;
@@ -58,4 +59,20 @@ async function askServer(address, key, payload, request) {
     }
 }
 
-module.exports = { serverAddress, askOnline, askOnlineChat };
+// GET /health не содержит ключа, кода или истории и не запускает модель.
+async function checkServer(address, request = fetch) {
+    const base = serverAddress(address);
+    try {
+        const response = await request(base + '/health', {
+            method: 'GET', redirect: 'error', signal: AbortSignal.timeout(10000)
+        });
+        if (!response.ok || (await response.json()).status !== 'ok') {
+            throw new Error('Сервер пока недоступен.');
+        }
+        return true;
+    } catch {
+        throw new Error('Не удалось проверить сервер IT_AI.');
+    }
+}
+
+module.exports = { serverAddress, askOnline, askOnlineChat, checkServer, CLOUD_SERVER };

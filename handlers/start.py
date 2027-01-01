@@ -5,6 +5,7 @@ from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 from languages import languages, ui
 from services.user_state import change_language
 from database import db
+from services.cloud_backend import cloud_enabled, consented
 
 router = Router()
 router.message.filter(F.chat.type == 'private')
@@ -51,6 +52,8 @@ async def start(message: Message):
     await message.answer(ui(message.from_user, 'start'), reply_markup=user_menu(message.from_user))
     if not db.pool:
         await message.answer('История пока хранится в памяти. Для постоянной истории нужна PostgreSQL.')
+    if cloud_enabled():
+        await cloud_info(message)
 
 
 @router.message(Command('help'))
@@ -84,3 +87,25 @@ async def change_language(message: Message):
 @router.message(F.text.in_(aliases('settings')))
 async def settings(message: Message):
     await message.answer('⚙️ Настройки и дополнительные функции. Выбери команду или вернись через /start.', reply_markup=keyboard([['/language','/delete_data'],['/groups','/course'],['/plan','/interview'],['/quiz_ai','/task_ai'],['/start']]))
+
+@router.message(Command('cloud_info'))
+async def cloud_info(message: Message):
+    if cloud_enabled():
+        await message.answer('ИИ работает через Cloudflare. Текущий вопрос (включая присланный код) и инструкция режима отправляются провайдеру. Старые диалоги и профиль не передаются. Не присылай секреты. /cloud_accept — согласиться; /cloud_off — отказаться.')
+    else:
+        await message.answer('Бот использует локальную модель.')
+
+
+@router.message(Command('cloud_accept'))
+async def cloud_accept(message: Message):
+    if cloud_enabled():
+        consented.add(message.from_user.id)
+        await message.answer('Облачный режим разрешён до перезапуска. /cloud_off — отмена.')
+    else:
+        await message.answer('Бот использует локальную модель.')
+
+
+@router.message(Command('cloud_off'))
+async def cloud_off(message: Message):
+    consented.discard(message.from_user.id)
+    await message.answer('Согласие на облачную обработку отозвано.')

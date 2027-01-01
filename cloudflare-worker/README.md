@@ -53,3 +53,15 @@ node --test worker.test.mjs
 - [D1: транзакционные batch](https://developers.cloudflare.com/d1/worker-api/d1-database/)
 - [Wrangler: настройки AI/D1](https://developers.cloudflare.com/workers/wrangler/configuration/)
 - [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+
+## Управление облачными ключами (0.9)
+
+Из корня проекта:
+```powershell
+node cloudflare-worker/manage_keys.mjs list
+node cloudflare-worker/manage_keys.mjs create
+node cloudflare-worker/manage_keys.mjs revoke ID
+```
+Команды используют установленный Wrangler и авторизацию владельца. При create/revoke требуется ввод yes. Ключ показывается один раз, D1 получает только SHA-256. ID — первые 12 символов хеша; при неоднозначности используйте более длинный ID. Не публикуйте ключ. Квоты не меняются.
+
+Подготовлен закрытый по умолчанию маршрут `/api/mentor` для Telegram. Он включится только после отдельного развёртывания с хешем выделенного ключа `MENTOR_KEY_HASH`, зарегистрированного в D1. Ключ VS Code не даёт доступа к этому маршруту. Не используйте ключ владельца. Общая бесплатная квота сохраняется.

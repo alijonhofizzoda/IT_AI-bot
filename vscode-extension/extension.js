@@ -1,7 +1,7 @@
 const vscode = require('vscode');
 const path = require('path');
 const { explainCode, fixCode, selectionSize, cleanFixedCode } = require('./ollama');
-const { serverAddress, askOnline } = require('./online');
+const { serverAddress, askOnline, checkServer, CLOUD_SERVER } = require('./online');
 const { createChatCommand } = require('./chat');
 
 async function activate(context) {
@@ -42,10 +42,10 @@ async function activate(context) {
     });
 
     // Настройки сервера хранятся у пользователя, не в коде проекта.
-    async function configureOnline() {
+    async function configureOnline(defaultAddress) {
         const address = await vscode.window.showInputBox({
             prompt: 'Адрес сервера IT_AI',
-            value: context.globalState.get('itai.server', 'http://127.0.0.1:8765')
+            value: defaultAddress || context.globalState.get('itai.server', CLOUD_SERVER)
         });
         if (address === undefined) return;
         try {
@@ -56,12 +56,12 @@ async function activate(context) {
                 ignoreFocusOut: true
             });
             if (key === undefined) return;
-            if (key.length < 32) throw new Error('Ключ сервера слишком короткий.');
+            if (!/^[A-Za-z0-9_-]{32,}$/.test(key.trim())) throw new Error('Проверь формат ключа IT_AI.');
             const choice = await vscode.window.showWarningMessage(
                 'В онлайн-режиме данные будут отправляться на ' + server + '. Подключить сервер?',
                 { modal: true }, 'Подключить');
             if (choice !== 'Подключить') return;
-            await context.secrets.store('itai.apiKey', key);
+            await context.secrets.store('itai.apiKey', key.trim());
             await context.globalState.update('itai.server', server);
             await context.globalState.update('itai.mode', 'online');
             updateSize();
@@ -75,6 +75,32 @@ async function activate(context) {
         await context.globalState.update('itai.mode', 'local');
         updateSize();
         vscode.window.showInformationMessage('IT_AI: включён локальный режим.');
+    }
+
+    // Простая настройка первого запуска без автоматической передачи кода.
+    async function setup() {
+        const option = await vscode.window.showQuickPick([
+            { label: 'Облако IT_AI', description: 'Без Ollama, нужен индивидуальный ключ', mode: 'cloud' },
+            { label: 'Свой сервер', description: 'Указать HTTPS-адрес и ключ', mode: 'server' },
+            { label: 'Локальная Ollama', description: 'Работа на своём компьютере', mode: 'local' }
+        ], { placeHolder: 'Как ты хочешь использовать IT_AI?' });
+        if (!option) return;
+        if (option.mode === 'local') return useLocal();
+        await configureOnline(option.mode === 'cloud' ? CLOUD_SERVER : undefined);
+    }
+
+    async function testConnection() {
+        if (context.globalState.get('itai.mode', 'local') !== 'online') {
+            vscode.window.showInformationMessage('IT_AI: локальный режим. Для облака выбери «Начать работу».');
+            return;
+        }
+        const address = context.globalState.get('itai.server');
+        try {
+            await checkServer(address);
+            vscode.window.showInformationMessage('IT_AI: сервер доступен. Ключ и квота проверяются при первом запросе.');
+        } catch (error) {
+            vscode.window.showErrorMessage('IT_AI: ' + error.message);
+        }
     }
 
     // Одноразовая настройка тестового сервера владельцем этого компьютера.
@@ -183,6 +209,13 @@ async function activate(context) {
             const online = context.globalState.get('itai.mode', 'local') === 'online';
             const address = context.globalState.get('itai.server');
             const key = online ? await context.secrets.get('itai.apiKey') : undefined;
+            if (online) {
+                const server = serverAddress(address);
+                const choice = await vscode.window.showWarningMessage(
+                    'Отправить выделенный код и вопрос на ' + server + '? Не отправляй секреты.',
+                    { modal: true }, 'Отправить');
+                if (choice !== 'Отправить') return;
+            }
             const answer = await vscode.window.withProgress({
                 location: vscode.ProgressLocation.Notification,
                 title: online ? 'IT_AI: сервер готовит ответ…'
@@ -217,11 +250,20 @@ async function activate(context) {
         output, provider,
         vscode.commands.registerCommand('itai.explain', () => run(false)),
         vscode.commands.registerCommand('itai.fix', () => run(true)),
-        vscode.commands.registerCommand('itai.online', configureOnline),
+        vscode.commands.registerCommand('itai.online', () => configureOnline()),
+        vscode.commands.registerCommand('itai.setup', setup),
+        vscode.commands.registerCommand('itai.checkConnection', testConnection),
         vscode.commands.registerCommand('itai.local', useLocal),
         vscode.commands.registerCommand('itai.chat', createChatCommand(vscode, context, () => busy, value => { busy = value; }))
     );
     await pairLocalServer();
+    if (context.secrets && !context.globalState.get('itai.welcomeShown', false)) {
+        await context.globalState.update('itai.welcomeShown', true);
+        if (!context.globalState.get('itai.mode')) {
+            const choice = await vscode.window.showInformationMessage('Добро пожаловать в IT_AI!', 'Начать работу', 'Позже');
+            if (choice === 'Начать работу') await setup();
+        }
+    }
 }
 
 module.exports = { activate };

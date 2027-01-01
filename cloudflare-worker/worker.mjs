@@ -42,6 +42,15 @@ export function validatePayload(data) {
     return { action, code, language, question, history };
 }
 
+export function validateMentor(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) ||
+        Object.keys(data).length !== 2 ||
+        !validText(data.prompt, 4000) || !data.prompt.trim() ||
+        !validText(data.text, 8000) || !data.text.trim()) return 400;
+    if (bytes(data.prompt)>4000 || bytes(data.text)>8000) return 413;
+    return data;
+}
+
 async function readPayload(request) {
     if (!request.body) throw new Error('json');
     const reader = request.body.getReader();
@@ -117,17 +126,22 @@ export default {
     async fetch(request, env) {
         const path = new URL(request.url).pathname;
         if (path === '/health' && request.method === 'GET') return json({ status: 'ok' });
-        if (path !== '/api/chat') return error('Not found', 404);
+        const mentor = path === '/api/mentor';
+        if (path !== '/api/chat' && !mentor) return error('Not found', 404);
+        if (mentor && !env.MENTOR_KEY_HASH) return error('Not found', 404);
         if (request.method !== 'POST') return error('Method not allowed', 405, { Allow: 'POST' });
 
         const auth = request.headers.get('Authorization') || '';
         if (!/^Bearer [A-Za-z0-9_-]{32,100}$/.test(auth)) return error('Unauthorized', 401);
         const digest = await keyHash(auth.slice(7));
+        // The mentor endpoint is limited to a dedicated server-side key.
+        if (mentor && digest !== env.MENTOR_KEY_HASH) return error('Unauthorized', 401);
         try {
             if (!await activeKey(env.DB, digest)) return error('Unauthorized', 401);
             let payload;
             try {
-                payload = validatePayload(await readPayload(request));
+                const body = await readPayload(request);
+                payload = mentor ? validateMentor(body) : validatePayload(body);
             } catch (e) {
                 return error(e instanceof RangeError ? 'Request too large' : 'Invalid JSON',
                     e instanceof RangeError ? 413 : 400);
@@ -144,7 +158,8 @@ export default {
             try {
                 // Explicit data from this request only; no server-side history.
                 const result = await env.AI.run(MODEL, {
-                    messages: modelMessages(payload), temperature: 0.1, max_tokens: MAX_OUTPUT_TOKENS
+                    messages: mentor ? [{role:'system', content:payload.prompt}, {role:'user', content:payload.text}]
+                        : modelMessages(payload), temperature: 0.1, max_tokens: MAX_OUTPUT_TOKENS
                 });
                 // Cloudflare can parse a numeric answer as JSON; the completion text preserves it.
                 const completion = result?.choices?.[0]?.message?.content;

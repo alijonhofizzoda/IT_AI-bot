@@ -168,3 +168,18 @@ test('provider completion text preserves numeric answers', async () => {
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { answer: '22' });
 });
+
+test('mentor endpoint is off by default and restricted to a dedicated key', async () => {
+    const { env, key, digest, other, calls, DB } = await fixture();
+    const send = token => worker.fetch(new Request('https://example.test/api/mentor', {
+        method:'POST', headers:{Authorization:'Bearer '+token},
+        body: JSON.stringify({prompt:'Teacher instruction',text:'2+3?'})
+    }), env);
+    assert.equal((await send(key)).status,404);
+    env.MENTOR_KEY_HASH = digest;
+    assert.equal((await send(other)).status,401);
+    assert.equal(calls.length,0);
+    assert.equal((await send(key)).status,200);
+    assert.deepEqual(calls[0].options.messages,[{role:'system',content:'Teacher instruction'},{role:'user',content:'2+3?'}]);
+    assert.equal(DB.sql.prepare('SELECT day_count FROM server_gate').get().day_count,1);
+});

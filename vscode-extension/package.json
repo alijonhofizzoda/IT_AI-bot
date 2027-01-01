@@ -1,8 +1,8 @@
 {
   "name": "itai-local",
   "displayName": "IT_AI",
-  "description": "Локальный помощник по программированию через Ollama",
-  "version": "0.8.0",
+  "description": "IT_AI | Local and cloud programming assistant",
+  "version": "0.9.0",
   "publisher": "itai-project",
   "engines": {
     "vscode": "^1.90.0"
@@ -17,7 +17,9 @@
     "onStartupFinished",
     "onCommand:itai.online",
     "onCommand:itai.local",
-    "onCommand:itai.chat"
+    "onCommand:itai.chat",
+    "onCommand:itai.setup",
+    "onCommand:itai.checkConnection"
   ],
   "contributes": {
     "commands": [
@@ -44,6 +46,16 @@
       {
         "command": "itai.chat",
         "title": "Открыть чат",
+        "category": "IT_AI"
+      },
+      {
+        "command": "itai.setup",
+        "title": "Начать работу",
+        "category": "IT_AI"
+      },
+      {
+        "command": "itai.checkConnection",
+        "title": "Проверить подключение",
         "category": "IT_AI"
       }
     ],
