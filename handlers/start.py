@@ -79,7 +79,7 @@ async def choose_language(message: Message):
 
 
 @router.message(F.text.in_(list(choices)))
-async def change_language(message: Message):
+async def set_language_handler(message: Message):
     await change_language(message.from_user.id, choices[message.text])
     await message.answer(ui(message.from_user, 'changed'), reply_markup=user_menu(message.from_user))
 

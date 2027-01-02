@@ -63,5 +63,21 @@ class AsyncMentorTests(unittest.IsolatedAsyncioTestCase):
             result=await check_case('print(5)','','5')
         self.assertEqual(result['status'],'disabled')
 
+    async def test_language_button_updates_user(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+        from handlers import start
+        uid = 987654321
+        message = SimpleNamespace(from_user=SimpleNamespace(id=uid, language_code='ru'),
+                                  text=next(key for key, value in start.choices.items() if value == 'en'),
+                                  answer=AsyncMock())
+        try:
+            with patch.object(start.db, 'pool', None):
+                await start.set_language_handler(message)
+                self.assertEqual(start.languages[uid], 'en')
+                message.answer.assert_awaited_once()
+        finally:
+            start.languages.pop(uid, None)
+
 if __name__=='__main__':
     unittest.main()
